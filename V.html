@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>androloked</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { 
+  background:#000; 
+  color:#fff; 
+  font-family:'Courier New', monospace; 
+  overflow:hidden; 
+  width:100vw; 
+  height:100vh;
+  position:relative;
+}
+
+.screen { 
+  display:none; 
+  width:100%; 
+  height:100%; 
+  flex-direction:column; 
+  align-items:center; 
+  justify-content:center; 
+  text-align:center;
+  position:absolute;
+  top:0;
+  left:0;
+}
+.active { display:flex !important; }
+
+/* ===== ЭКРАН 0: ПОСЛАНИЕ ===== */
+#s0 { background: linear-gradient(135deg, #1a0033 0%, #000 50%, #33001a 100%); }
+#s0 h1 { 
+  font-size:42px; 
+  color:#ff69b4;
+  margin-bottom:20px;
+  font-family:Arial;
+}
+#s0 p { font-size:18px; color:#ccc; margin-bottom:20px; font-family:Arial; }
+#nameInput {
+  padding:12px 20px;
+  font-size:18px;
+  background:rgba(255,255,255,0.05);
+  border:2px solid #ff69b4;
+  border-radius:25px;
+  color:#fff;
+  text-align:center;
+  width:250px;
+  outline:none;
+  font-family:Arial;
+}
+#nameBtn {
+  margin-top:20px;
+  padding:12px 40px;
+  font-size:18px;
+  font-weight:bold;
+  background:linear-gradient(135deg, #ff69b4, #ff1493);
+  color:#fff;
+  border:none;
+  border-radius:25px;
+  cursor:pointer;
+  font-family:Arial;
+}
+#err0 { color:#ff4444; margin-top:15px; font-size:16px; min-height:20px; font-family:Arial; }
+
+/* ===== ЭКРАН 1: КОНВЕРТ ===== */
+#s1 { background: linear-gradient(135deg, #2d0033 0%, #000 50%, #1a0029 100%); }
+#envelope {
+  font-size:120px;
+  cursor:pointer;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+#clickHint { color:#ff69b4; font-size:18px; margin-top:20px; font-family:Arial; }
+
+/* ===== ЭКРАН 2: ГЛАЗ + ТЕРМИНАЛ ===== */
+#s2 { background:#000; justify-content:flex-start; padding-top:15%; }
+#terminal {
+  position:absolute;
+  top:10%;
+  left:5%;
+  right:5%;
+  text-align:left;
+  font-size:12px;
+  color:#0f0;
+  line-height:1.6;
+}
+#terminal div { opacity:0; animation: typeIn 0.3s forwards; }
+@keyframes typeIn { to { opacity:1; } }
+
+.eye-container { 
+  width:250px;
+  margin-top:20%;
+}
+#eyeText {
+  font-size:36px;
+  font-weight:bold;
+  letter-spacing:5px;
+  color:#fff;
+  margin-top:30px;
+  text-transform:uppercase;
+}
+
+/* ===== ЭКРАН 3: КРАСНЫЙ С МАТРИЦЕЙ ===== */
+#s3 { background:#8b0000; justify-content:space-between; padding:20px 10px; }
+#matrix {
+  font-size:8px;
+  color:#000;
+  line-height:1.2;
+  word-break:break-all;
+  overflow:hidden;
+  max-height:60%;
+  opacity:0.7;
+}
+#warning {
+  background:#000;
+  color:#ff0;
+  padding:8px 15px;
+  font-size:12px;
+  margin:10px 0;
+  border:1px solid #ff0;
+}
+#codeInput {
+  width:80%;
+  padding:12px;
+  font-size:18px;
+  background:#000;
+  color:#fff;
+  border:2px solid #fff;
+  text-align:center;
+  letter-spacing:5px;
+  outline:none;
+  margin:10px 0;
+}
+#okBtn {
+  padding:12px 30px;
+  font-size:16px;
+  background:#000;
+  color:#fff;
+  border:2px solid #fff;
+  cursor:pointer;
+}
+#codeError { color:#ff0; font-size:14px; margin-top:10px; }
+
+/* ===== ЭКРАН 4: ТЕРМИНАЛ ФИНАЛ ===== */
+#s4 { background:#000; justify-content:flex-start; padding:20%; text-align:left; }
+#finalTerminal {
+  font-size:14px;
+  color:#0f0;
+  line-height:2;
+}
+.cursor {
+  display:inline-block;
+  width:10px;
+  height:18px;
+  background:#0f0;
+  animation: blink 0.5s infinite;
+  vertical-align:middle;
+}
+@keyframes blink { 50% { opacity:0; } }
+</style>
+</head>
+<body>
+
+<!-- ЭКРАН 0: ПОСЛАНИЕ -->
+<div id="s0" class="screen active">
+  <h1>💌 Привет!</h1>
+  <p>Введи своё имя:</p>
+  <input type="text" id="nameInput" placeholder="Имя" autocomplete="off">
+  <br>
+  <button id="nameBtn" onclick="checkName()">ОТКРЫТЬ</button>
+  <p id="err0"></p>
+</div>
+
+<!-- ЭКРАН 1: КОНВЕРТ -->
+<div id="s1" class="screen">
+  <div id="envelope" onclick="clickEnvelope()">💌</div>
+  <p id="clickHint">Кликни 2 раза</p>
+</div>
+
+<!-- ЭКРАН 2: ГЛАЗ + ТЕРМИНАЛ -->
+<div id="s2" class="screen">
+  <div id="terminal"></div>
+  <div class="eye-container">
+    <svg viewBox="0 0 600 220" width="100%">
+      <path d="M30,110 Q300,10 570,110 Q300,210 30,110 Z" fill="#8a8a8a" stroke="#fff" stroke-width="8"/>
+      <circle cx="300" cy="110" r="75" fill="#1a1a1a" stroke="#fff" stroke-width="6"/>
+      <circle cx="300" cy="110" r="45" fill="#000" stroke="#9a9a9a" stroke-width="3"/>
+      <circle cx="300" cy="110" r="10" fill="#fff"/>
+    </svg>
+  </div>
+  <div id="eyeText">ВАС ЗАМЕТИЛИ</div>
+</div>
+
+<!-- ЭКРАН 3: КРАСНЫЙ С МАТРИЦЕЙ -->
+<div id="s3" class="screen">
+  <div id="matrix"></div>
+  <div id="warning">⚠ камера 02: нет сигнала</div>
+  <p style="font-size:16px; margin:10px 0;">ВВЕДИ КОД ОТКРЫТИЕ</p>
+  <input type="password" id="codeInput" maxlength="10" autocomplete="off">
+  <button id="okBtn" onclick="checkCode()">OK</button>
+  <p id="codeError"></p>
+</div>
+
+<!-- ЭКРАН 4: ТЕРМИНАЛ ФИНАЛ -->
+<div id="s4" class="screen">
+  <div id="finalTerminal"></div>
+</div>
+
+<script>
+let clicks = 0;
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function checkName() {
+  var name = document.getElementById('nameInput').value.trim().toLowerCase();
+  // Принимает "миша", "Миша", "МИША" ИЛИ "аноним", "Аноним", "АНОНИМ"
+  if (name === 'миша' || name === 'аноним') {
+    show('s1');
+  } else {
+    document.getElementById('err0').innerText = 'Неверное имя!';
+  }
+}
+
+document.getElementById('nameInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') checkName();
+});
+
+function clickEnvelope() {
+  clicks++;
+  if (clicks >= 2) {
+    setTimeout(function() { show('s2'); startTerminal(); }, 500);
+  }
+}
+
+function startTerminal() {
+  var terminal = document.getElementById('terminal');
+  var commands = [
+    '> scan --network',
+    '> camera 01: подключено',
+    '> mic.enable()',
+    '> geo.locate --device',
+    '> файл: копирование...',
+    '> вас заметили'
+  ];
+  
+  commands.forEach(function(cmd, i) {
+    setTimeout(function() {
+      var div = document.createElement('div');
+      div.innerText = cmd;
+      div.style.animationDelay = '0s';
+      terminal.appendChild(div);
+    }, i * 800);
+  });
+  
+  setTimeout(function() { show('s3'); startMatrix(); }, 6000);
+}
+
+function startMatrix() {
+  var matrix = document.getElementById('matrix');
+  var chars = 'DEAD GAME OVER throw if(you.see(death)){run();} 01001011 0xDEA 0x0';
+  var text = '';
+  
+  for (var i = 0; i < 500; i++) {
+    text += chars[Math.floor(Math.random() * chars.length)];
+    if (i % 40 === 0) text += '\n';
+  }
+  matrix.innerText = text;
+  
+  setTimeout(function() {
+    document.getElementById('warning').innerText = '⚠ потеряно соединение с датчиком';
+  }, 3000);
+}
+
+function checkCode() {
+  var code = document.getElementById('codeInput').value.trim();
+  // Принимает "1945" ИЛИ "123321123"
+  if (code === '1945' || code === '123321123') {
+    show('s4');
+    startFinalTerminal();
+  } else {
+    document.getElementById('codeError').innerText = 'неверный код';
+    document.getElementById('codeInput').value = '';
+  }
+}
+
+document.getElementById('codeInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') checkCode();
+});
+
+function startFinalTerminal() {
+  var terminal = document.getElementById('finalTerminal');
+  var now = new Date();
+  var dateStr = now.toLocaleDateString('ru-RU') + ', ' + now.toLocaleTimeString('ru-RU');
+  
+  var lines = [
+    'расшифровка сигнала...',
+    '> BEHIND YOU',
+    'код принят.',
+    'замечен: ' + dateStr,
+    'оглянись'
+  ];
+  
+  var lineIndex = 0;
+  var charIndex = 0;
+  var currentText = '';
+  
+  function typeChar() {
+    if (lineIndex < lines.length) {
+      if (charIndex < lines[lineIndex].length) {
+        currentText += lines[lineIndex][charIndex];
+        terminal.innerHTML = currentText + '<span class="cursor"></span>';
+        charIndex++;
+        setTimeout(typeChar, 50);
+      } else {
+        currentText += '\n';
+        lineIndex++;
+        charIndex = 0;
+        setTimeout(typeChar, 500);
+      }
+    }
+  }
+  
+  typeChar();
+}
+</script>
+
+</body>
+</html>
